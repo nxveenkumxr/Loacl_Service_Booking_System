@@ -41,6 +41,9 @@ ALLOWED_HOSTS = [
     for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if h.strip()
 ]
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -54,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -89,33 +93,31 @@ TEMPLATES = [
 DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").lower()
 
 if DB_ENGINE == "mysql":
-
-    DB_SSL_CA = os.environ.get("DB_SSL_CA")
-
-    # Render Linux default CA certificate bundle
-    if not DB_SSL_CA and os.name != "nt":
-        DB_SSL_CA = "/etc/ssl/certs/ca-certificates.crt"
-
-    DB_OPTIONS = {
+    db_host = os.environ.get("DB_HOST", "127.0.0.1")
+    mysql_options = {
         "charset": "utf8mb4",
         "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
     }
-
-    # Enable TLS for TiDB Cloud
-    if DB_SSL_CA:
-        DB_OPTIONS["ssl"] = {
-            "ca": DB_SSL_CA,
-        }
-
+    db_ssl_ca = os.environ.get("DB_SSL_CA", "").strip()
+    db_ssl_raw = os.environ.get("DB_SSL", "").strip().lower()
+    if db_ssl_raw not in {"0", "false", "no"} and (
+        db_ssl_ca
+        or db_ssl_raw in {"1", "true", "yes"}
+        or "tidbcloud.com" in db_host.lower()
+        or os.name != "nt"
+    ):
+        if not db_ssl_ca and os.path.exists("/etc/ssl/certs/ca-certificates.crt"):
+            db_ssl_ca = "/etc/ssl/certs/ca-certificates.crt"
+        mysql_options["ssl"] = {"ca": db_ssl_ca} if db_ssl_ca else {}
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
             "NAME": os.environ.get("DB_NAME", "homeservice_db"),
             "USER": os.environ.get("DB_USER", "root"),
             "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-            "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+            "HOST": db_host,
             "PORT": os.environ.get("DB_PORT", "3306"),
-            "OPTIONS": DB_OPTIONS,
+            "OPTIONS": mysql_options,
             "CONN_MAX_AGE": 60,
             "CONN_HEALTH_CHECKS": True,
         }
@@ -135,6 +137,13 @@ else:
         f"Unsupported DB_ENGINE: {DB_ENGINE}"
     )
 
+AUTH_USER_MODEL = "home.User"
+
+AUTHENTICATION_BACKENDS = [
+    "home.backends.EmailOrMobileBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
@@ -150,6 +159,14 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -171,6 +188,11 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",")
     if o.strip()
 ]
+if RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_FAILURE_VIEW = "home.views.csrf_failure_view"
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True

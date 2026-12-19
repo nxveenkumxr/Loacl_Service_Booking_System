@@ -1,0 +1,105 @@
+{% extends 'home/base.html' %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome, {{ user.full_name }}</h2>
+            <p class="text-muted mb-0">{{ user.email }} &bull; {{ user.mobile }} &bull; {{ profile.default_district|default:"Tamil Nadu" }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'Search' %}" class="btn btn-primary">Book a Service</a>
+            <a href="{% url 'customer_addresses' %}" class="btn btn-outline-secondary">My Addresses</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Total Bookings</small><h3 class="fw-bold mb-0">{{ stats.total }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Active / Pending</small><h3 class="fw-bold text-primary mb-0">{{ stats.pending }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Completed</small><h3 class="fw-bold text-success mb-0">{{ stats.completed }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Cancelled</small><h3 class="fw-bold text-danger mb-0">{{ stats.cancelled }}</h3></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card hs-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Bookings</h5>
+                    <a href="{% url 'UserBookInfo' %}" class="small">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>Ref</th><th>Service</th><th>Provider</th><th>Date</th><th>Status</th><th>Amount</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr>
+                                <td><strong>{{ b.reference_number }}</strong></td>
+                                <td>{{ b.service.name }}</td>
+                                <td>{{ b.provider.user.full_name }}</td>
+                                <td>{{ b.preferred_date }}</td>
+                                <td><span class="badge bg-secondary hs-badge-status">{{ b.get_status_display }}</span></td>
+                                <td>₹{{ b.final_amount }}</td>
+                                <td><a href="{% url 'booking_detail' b.reference_number %}" class="btn btn-sm btn-outline-primary">Track</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center text-muted">No bookings yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card hs-card p-4">
+                <h5 class="fw-bold mb-3">Recommended Services</h5>
+                <div class="row g-3">
+                    {% for s in recommended_services %}
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                            <div><strong>{{ s.name }}</strong><small class="d-block text-muted">From ₹{{ s.starting_price }}</small></div>
+                            <a href="{% url 'service_detail' s.slug %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card hs-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Favourite Providers</h5>
+                    <a href="{% url 'favourites_list' %}" class="small">Manage</a>
+                </div>
+                {% for fav in favourites %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <strong>{{ fav.provider.user.full_name }}</strong>
+                        <small class="d-block text-muted">{{ fav.provider.district }} &bull; ★ {{ fav.provider.average_rating }}</small>
+                    </div>
+                    <a href="{% url 'Book' %}?pid={{ fav.provider.id }}" class="btn btn-sm btn-primary">Book</a>
+                </div>
+                {% empty %}
+                <p class="small text-muted mb-0">No saved favourites yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="card hs-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Notifications</h5>
+                    <a href="{% url 'customer_notifications' %}" class="small">All</a>
+                </div>
+                {% for n in notifications %}
+                <div class="border-bottom py-2 small">
+                    <strong>{{ n.title }}</strong>
+                    <div class="text-muted">{{ n.message }}</div>
+                </div>
+                {% empty %}
+                <p class="small text-muted mb-0">No notifications yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

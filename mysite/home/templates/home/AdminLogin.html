@@ -1,0 +1,23 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:460px;">
+        <h2 class="fw-bold text-center mb-4">Admin Portal Login</h2>
+        <form action="{% url 'adminlogin' %}" method="post" autocomplete="off">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label" for="id_identifier">Admin Username or Email</label>
+                <input type="text" id="id_identifier" name="identifier" class="form-control" autocomplete="off" placeholder="Enter admin username or email" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="id_password">Password</label>
+                <input type="password" id="id_password" name="password" class="form-control" autocomplete="new-password" placeholder="Enter admin password" required>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary py-2">Sign In to Admin</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

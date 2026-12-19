@@ -1,0 +1,59 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0">Admin Platform Overview</h2>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_reports' %}" class="btn btn-outline-primary btn-sm">Reports &amp; CSV</a>
+            <a href="{% url 'admin_settings' %}" class="btn btn-outline-secondary btn-sm">Settings</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Total Customers</small><h3 class="fw-bold mb-0">{{ metrics.customers }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Providers (Approved)</small><h3 class="fw-bold mb-0">{{ metrics.providers }} <small class="fs-6 text-success">({{ metrics.approved_providers }})</small></h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Pending KYC</small><h3 class="fw-bold text-warning mb-0">{{ metrics.pending_kyc }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card hs-stat-card p-3"><small class="text-muted">Categories / Services</small><h3 class="fw-bold mb-0">{{ metrics.categories }} / {{ metrics.services }}</h3></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Total Bookings</small><h4 class="fw-bold mb-0">{{ metrics.bookings_total }}</h4></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Pending / Completed / Cancelled</small><h5 class="fw-bold mb-0">{{ metrics.bookings_pending }} / {{ metrics.bookings_completed }} / {{ metrics.bookings_cancelled }}</h5></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Total Revenue</small><h4 class="fw-bold text-success mb-0">₹{{ metrics.revenue }}</h4></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Commission / Refunds Pending</small><h5 class="fw-bold mb-0">₹{{ metrics.commission }} / {{ metrics.pending_refunds }}</h5></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h5 class="fw-bold mb-3">Recent Bookings</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Provider</th><th>Service</th><th>Status</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr><td>{{ b.reference_number }}</td><td>{{ b.customer.full_name }}</td><td>{{ b.provider.user.full_name }}</td><td>{{ b.service.name }}</td><td>{{ b.status }}</td><td>₹{{ b.final_amount }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted">No bookings yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h5 class="fw-bold mb-3">Recent Customers</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light"><tr><th>Name</th><th>Mobile</th><th>Email</th></tr></thead>
+                        <tbody>
+                            {% for c in recent_customers %}
+                            <tr><td>{{ c.full_name }}</td><td>{{ c.mobile }}</td><td class="small">{{ c.email }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

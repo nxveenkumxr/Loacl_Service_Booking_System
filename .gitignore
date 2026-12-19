@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+*.env
+!.env.example
+
+# Python / Django artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+logs/
+staticfiles/
+
+# Local SQLite database & private/user uploads
+db.sqlite3
+*.sqlite3
+protected_media/
+mysite/media/booking_attachments/
+mysite/media/reviews/
+mysite/media/complaints/
+mysite/media/profiles/iPhone-*
+
+# Virtual environments & IDE
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,57 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Complaints & Support{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">Customer Complaints</h2>
+    {% for c in complaints %}
+    <div class="card hs-card p-4 mb-3">
+        <div class="d-flex justify-content-between mb-2">
+            <strong>{{ c.complaint_reference }} &bull; {{ c.get_category_display }} ({{ c.customer.full_name }})</strong>
+            <span class="badge bg-secondary">{{ c.get_status_display }}</span>
+        </div>
+        <p class="small mb-3">{{ c.description }}</p>
+        <form method="post" class="row g-2">
+            {% csrf_token %}
+            <input type="hidden" name="complaint_id" value="{{ c.id }}">
+            <div class="col-md-3">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="IN_REVIEW">In Review</option>
+                    <option value="RESOLVED" selected>Resolved</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+            <div class="col-md-7"><input type="text" name="admin_response" value="{{ c.admin_response }}" class="form-control form-control-sm" placeholder="Resolution note" required></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Update</button></div>
+        </form>
+    </div>
+    {% empty %}
+    <div class="alert alert-light">No customer complaints.</div>
+    {% endfor %}
+
+    <h2 class="fw-bold mt-5 mb-4">Support Tickets</h2>
+    {% for t in tickets %}
+    <div class="card hs-card p-4 mb-3">
+        <div class="d-flex justify-content-between mb-2">
+            <strong>{{ t.ticket_reference }} - {{ t.subject }} ({{ t.user.full_name }})</strong>
+            <span class="badge bg-info text-dark">{{ t.get_status_display }}</span>
+        </div>
+        <p class="small mb-3">{{ t.message }}</p>
+        <form method="post" class="row g-2">
+            {% csrf_token %}
+            <input type="hidden" name="ticket_id" value="{{ t.id }}">
+            <div class="col-md-3">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="RESOLVED" selected>Resolved</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+            <div class="col-md-7"><input type="text" name="admin_reply" value="{{ t.admin_reply }}" class="form-control form-control-sm" placeholder="Reply to user" required></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Reply</button></div>
+        </form>
+    </div>
+    {% empty %}
+    <div class="alert alert-light">No support tickets.</div>
+    {% endfor %}
+</div>
+{% endblock %}

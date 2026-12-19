@@ -1,0 +1,51 @@
+{% extends 'home/base.html' %}
+{% block title %}KYC Verification{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-2">Upload Verification Document</h4>
+                <p class="small text-muted">Status: <strong class="text-primary">{{ provider.get_verification_status_display }}</strong></p>
+                {% if provider.verification_notes %}
+                <div class="alert alert-warning small">{{ provider.verification_notes }}</div>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Upload Securely</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Submitted Documents</h4>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light"><tr><th>Type</th><th>Number</th><th>Status</th><th>Remarks</th><th>File</th></tr></thead>
+                        <tbody>
+                            {% for d in documents %}
+                            <tr>
+                                <td>{{ d.get_document_type_display }}</td>
+                                <td>{{ d.document_number|default:"-" }}</td>
+                                <td><span class="badge bg-secondary">{{ d.get_status_display }}</span></td>
+                                <td class="small">{{ d.admin_remarks|default:"-" }}</td>
+                                <td><a href="{% url 'protected_document_download' d.id %}" target="_blank" class="btn btn-sm btn-outline-primary">View</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-muted text-center">No KYC documents uploaded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

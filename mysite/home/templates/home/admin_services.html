@@ -1,0 +1,72 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Services{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Add Service</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_active' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Add Service</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Services Catalog</h4>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light"><tr><th>Image</th><th>Service</th><th>Category</th><th>Starting Price</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                            {% for s in services %}
+                            <tr>
+                                <td>
+                                    {% if s.image %}
+                                        <img src="{{ s.image.url }}" width="52" height="40" style="object-fit:cover;" class="rounded" alt="{{ s.name }}">
+                                    {% elif s.category.image %}
+                                        <img src="{{ s.category.image.url }}" width="52" height="40" style="object-fit:cover;" class="rounded" alt="{{ s.name }}">
+                                    {% elif s.legacy_image_path %}
+                                        <img src="/{{ s.legacy_image_path }}" width="52" height="40" style="object-fit:cover;" class="rounded" alt="{{ s.name }}">
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td><strong>{{ s.name }}</strong></td>
+                                <td>{{ s.category.name }}</td>
+                                <td>
+                                    <form method="post" class="d-flex gap-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="update_price">
+                                        <input type="hidden" name="service_id" value="{{ s.id }}">
+                                        <input type="number" step="0.01" name="starting_price" value="{{ s.starting_price }}" class="form-control form-control-sm" style="width:95px;">
+                                        <button class="btn btn-sm btn-outline-primary">Save</button>
+                                    </form>
+                                </td>
+                                <td><span class="badge bg-{% if s.is_active %}success{% else %}secondary{% endif %}">{% if s.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+                                <td>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle">
+                                        <input type="hidden" name="service_id" value="{{ s.id }}">
+                                        <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

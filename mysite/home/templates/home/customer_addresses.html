@@ -1,0 +1,49 @@
+{% extends 'home/base.html' %}
+{% block title %}Saved Addresses{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Add Service Address</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_default' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                        {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Save Address</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">My Addresses</h4>
+                {% for a in addresses %}
+                <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <span class="badge bg-{% if a.is_default %}primary{% else %}secondary{% endif %} mb-1">{{ a.label }}{% if a.is_default %} (Default){% endif %}</span>
+                        <div class="small">{{ a.formatted_address }}</div>
+                    </div>
+                    <div class="d-flex gap-1">
+                        {% if not a.is_default %}
+                        <a href="{% url 'customer_address_action' a.id %}?action=default" class="btn btn-sm btn-outline-primary">Set Default</a>
+                        {% endif %}
+                        <a href="{% url 'customer_address_action' a.id %}?action=delete" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No addresses saved yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

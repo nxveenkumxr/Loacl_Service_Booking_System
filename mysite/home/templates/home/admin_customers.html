@@ -1,0 +1,44 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Customers{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0">Customer Management</h2>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name/email/mobile">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+            <button class="btn btn-sm btn-primary">Filter</button>
+        </form>
+    </div>
+
+    <div class="card hs-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Bookings</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for c in page_obj %}
+                    <tr>
+                        <td><a href="{% url 'admin_customer_detail' c.id %}">{{ c.full_name }}</a></td>
+                        <td>{{ c.email }}</td>
+                        <td>{{ c.mobile }}</td>
+                        <td>{{ c.booking_count }}</td>
+                        <td><span class="badge bg-{% if c.is_active %}success{% else %}danger{% endif %}">{% if c.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                        <td>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ c.id }}">
+                                <button class="btn btn-sm btn-outline-secondary">{% if c.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

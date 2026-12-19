@@ -1,0 +1,53 @@
+{% extends 'home/base.html' %}
+{% block title %}Provider Earnings & Payouts{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">Earnings &amp; Payouts</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Today</small><h4 class="fw-bold">₹{{ daily }}</h4></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">This Week</small><h4 class="fw-bold">₹{{ weekly }}</h4></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">This Month</small><h4 class="fw-bold text-primary">₹{{ monthly }}</h4></div></div>
+        <div class="col-6 col-md-3"><div class="card hs-card p-3"><small class="text-muted">Pending Payout</small><h4 class="fw-bold text-success">₹{{ pending_payout }}</h4></div></div>
+    </div>
+
+    <div class="card hs-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Lifetime Financial Breakdown</h5>
+        <div class="row text-center">
+            <div class="col-md-3"><small class="text-muted">Gross Service Value</small><h5>₹{{ gross }}</h5></div>
+            <div class="col-md-3"><small class="text-muted">Platform Commission</small><h5 class="text-danger">-₹{{ commission }}</h5></div>
+            <div class="col-md-3"><small class="text-muted">Net Earnings</small><h5 class="text-success">₹{{ net }}</h5></div>
+            <div class="col-md-3"><small class="text-muted">Completed Payouts</small><h5>₹{{ paid_out }}</h5></div>
+        </div>
+    </div>
+
+    <div class="card hs-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Completed Bookings Ledger</h5>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Date</th><th>Gross</th><th>Commission</th><th>Net</th></tr></thead>
+                <tbody>
+                    {% for b in completed_bookings %}
+                    <tr><td>{{ b.reference_number }}</td><td>{{ b.customer.full_name }}</td><td>{{ b.service.name }}</td><td>{{ b.preferred_date }}</td><td>₹{{ b.estimated_amount }}</td><td>₹{{ b.platform_commission_amount }}</td><td class="fw-bold text-success">₹{{ b.provider_net_amount }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted">No completed bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card hs-card p-4">
+        <h5 class="fw-bold mb-3">Payout History</h5>
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Payout Ref</th><th>Period</th><th>Gross</th><th>Commission</th><th>Net Paid</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for p in payouts %}
+                <tr><td>{{ p.payout_reference }}</td><td>{{ p.period_start }} to {{ p.period_end }}</td><td>₹{{ p.gross_amount }}</td><td>₹{{ p.commission_amount }}</td><td>₹{{ p.net_amount }}</td><td><span class="badge bg-success">{{ p.status }}</span></td></tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">No payouts settled yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

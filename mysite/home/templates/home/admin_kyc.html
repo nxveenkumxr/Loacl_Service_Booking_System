@@ -1,0 +1,39 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - KYC Verification{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">Provider KYC Verification Queue</h2>
+    {% for p in providers %}
+    <div class="card hs-card p-4 mb-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+                <h5 class="fw-bold mb-1">{{ p.user.full_name }} <span class="badge bg-primary ms-1">{{ p.get_verification_status_display }}</span></h5>
+                <div class="small text-muted">{{ p.user.email }} &bull; {{ p.user.mobile }} &bull; {{ p.district }}</div>
+                <div class="small mt-2">
+                    <strong>Documents:</strong>
+                    {% for d in p.documents.all %}
+                    <a href="{% url 'protected_document_download' d.id %}" target="_blank" class="badge bg-light text-primary border text-decoration-none">{{ d.get_document_type_display }} ({{ d.status }})</a>
+                    {% empty %}
+                    <span class="text-muted">None uploaded</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-7">
+                <form method="post" class="row g-2 align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="provider_id" value="{{ p.id }}">
+                    <div class="col-md-5">
+                        <input type="text" name="notes" value="{{ p.verification_notes }}" class="form-control form-control-sm" placeholder="Verification remarks">
+                    </div>
+                    <div class="col-md-7 d-flex gap-1 flex-wrap">
+                        <button name="decision" value="APPROVED" class="btn btn-sm btn-success">Approve</button>
+                        <button name="decision" value="RESUBMISSION_REQUIRED" class="btn btn-sm btn-warning">Request Resubmission</button>
+                        <button name="decision" value="REJECTED" class="btn btn-sm btn-danger">Reject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

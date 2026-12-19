@@ -1,0 +1,140 @@
+{% extends 'home/base.html' %}
+{% block title %}Booking {{ booking.reference_number }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Booking {{ booking.reference_number }}</h2>
+            <span id="live-booking-status" class="badge bg-primary fs-6">{{ booking.get_status_display }}</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'booking_invoice' booking.reference_number %}" class="btn btn-outline-secondary btn-sm">View Invoice</a>
+            <a href="{% url 'booking_invoice' booking.reference_number %}?format=pdf" class="btn btn-outline-dark btn-sm">Download PDF</a>
+            <a href="{% url 'chat_thread' conversation.id %}" class="btn btn-outline-primary btn-sm">Chat with Provider</a>
+            {% if can_review %}
+            <a href="{% url 'booking_review' booking.reference_number %}" class="btn btn-warning btn-sm">Write Review</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card hs-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Service Details</h5>
+                <div class="row g-3 small">
+                    <div class="col-md-6"><strong>Service:</strong> {{ booking.service.name }}</div>
+                    <div class="col-md-6"><strong>Provider:</strong> {{ booking.provider.user.full_name }} ({{ booking.provider.user.mobile }})</div>
+                    <div class="col-md-6"><strong>Date &amp; Slot:</strong> {{ booking.preferred_date }} ({{ booking.time_slot_start }} - {{ booking.time_slot_end }})</div>
+                    <div class="col-md-6"><strong>Payment Method:</strong> {{ booking.get_payment_method_display }} {% if is_paid %}<span class="badge bg-success">Paid</span>{% endif %}</div>
+                    <div class="col-12"><strong>Address:</strong> {{ booking.service_address_snapshot }}</div>
+                    <div class="col-12"><strong>Issue Description:</strong> {{ booking.problem_description }}</div>
+                    {% if booking.service_notes %}<div class="col-12"><strong>Provider Service Notes:</strong> {{ booking.service_notes }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="card hs-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Live Status Timeline</h5>
+                <div id="live-history-list">
+                    {% for h in booking.status_history.all %}
+                    {% if h.new_status != 'ON_THE_WAY' and h.new_status != 'IN_PROGRESS' %}
+                    <div class="hs-timeline-item">
+                        <strong>{{ h.new_status }}</strong> <small class="text-muted">({{ h.created_at|date:"d M Y, h:i A" }})</small>
+                        {% if h.note %}<div class="small text-muted">{{ h.note }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if booking.can_cancel or booking.can_reschedule %}
+            <div class="card hs-card p-4">
+                <h5 class="fw-bold mb-3">Manage Booking</h5>
+                <div class="row g-3">
+                    {% if booking.can_reschedule %}
+                    <div class="col-md-6">
+                        <form action="{% url 'booking_reschedule' booking.reference_number %}" method="post" class="border rounded p-3">
+                            {% csrf_token %}
+                            <h6>Reschedule Slot</h6>
+                            <input type="date" name="preferred_date" class="form-control form-control-sm mb-2" required>
+                            <input type="time" name="time_slot_start" class="form-control form-control-sm mb-2" required>
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Reschedule</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    {% if booking.can_cancel %}
+                    <div class="col-md-6">
+                        <form action="{% url 'booking_cancel' booking.reference_number %}" method="post" class="border rounded p-3">
+                            {% csrf_token %}
+                            <h6>Cancel Booking</h6>
+                            <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Cancellation reason" required>
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Cancel this booking?')">Cancel Booking</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card hs-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Payment Summary</h5>
+                <div class="d-flex justify-content-between mb-1"><span>Base Amount</span><span>₹{{ booking.estimated_amount }}</span></div>
+                <div class="d-flex justify-content-between mb-1"><span>Tax</span><span>₹{{ booking.tax_amount }}</span></div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span class="text-primary">₹{{ booking.final_amount }}</span></div>
+
+                {% if not is_paid and booking.status != 'CANCELLED' and booking.status != 'REJECTED' %}
+                <form action="{% url 'booking_pay' booking.reference_number %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="method" value="ONLINE">
+                    {% if gateway_mode == 'TEST_GATEWAY' %}
+                    <div class="alert alert-warning small py-2">Payment Gateway is running in <strong>Test Mode</strong> (no live card credentials configured).</div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-success w-100">Pay ₹{{ booking.final_amount }}</button>
+                </form>
+                {% endif %}
+
+                {% if booking.status == 'COMPLETED' and not booking.completion_confirmed_by_customer %}
+                <form action="{% url 'booking_confirm_completion' booking.reference_number %}" method="post" class="mt-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success w-100">Confirm Service Completed</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+window.HS.startVisibilityPolling(function () {
+    fetch("/api/bookings/{{ booking.reference_number }}/status/")
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+            if (!data) return;
+            document.getElementById("live-booking-status").textContent = data.status_display;
+            const list = document.getElementById("live-history-list");
+            list.innerHTML = "";
+            data.history.forEach(h => {
+                const div = document.createElement("div");
+                div.className = "hs-timeline-item";
+                const b = document.createElement("strong");
+                b.textContent = h.status + " ";
+                const sm = document.createElement("small");
+                sm.className = "text-muted";
+                sm.textContent = "(" + h.at + ")";
+                div.appendChild(b);
+                div.appendChild(sm);
+                if (h.note) {
+                    const n = document.createElement("div");
+                    n.className = "small text-muted";
+                    n.textContent = h.note;
+                    div.appendChild(n);
+                }
+                list.appendChild(div);
+            });
+        });
+}, 10000);
+</script>
+{% endblock %}

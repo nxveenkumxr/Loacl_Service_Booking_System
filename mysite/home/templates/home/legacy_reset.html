@@ -1,0 +1,26 @@
+{% extends 'home/base.html' %}
+{% block title %}Activate Migrated Account{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:500px;">
+        <h3 class="fw-bold text-center mb-2">Security Upgrade Required</h3>
+        <p class="small text-muted text-center mb-4">Your legacy account ({{ target_user.username }}) requires a new hashed password. Verify your mobile number to continue.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Registered Mobile Number</label>
+                <input type="text" name="mobile" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">New Password</label>
+                <input type="password" name="new_password" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="confirm_password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Set Secure Password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

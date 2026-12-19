@@ -1,0 +1,161 @@
+{% extends 'home/base.html' %}
+{% load static %}
+{% block title %}Find Verified Providers - 24X7 HomeService{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h3 class="fw-bold mb-0">Find Local Service Providers</h3>
+            <button type="button" id="btn-geolocate" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-geo-alt me-1"></i>Use My Location
+            </button>
+        </div>
+        <form method="get" id="provider-search-form" class="row g-3">
+            <input type="hidden" name="lat" id="search-lat" value="{{ filters.lat }}">
+            <input type="hidden" name="lon" id="search-lon" value="{{ filters.lon }}">
+            <div class="col-md-3">
+                <label class="form-label small">Keyword</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Skill, service, name">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.slug }}" {% if filters.category == c.slug or filters.category == c.name %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">District</label>
+                <select name="district" class="form-select">
+                    <option value="">All Districts</option>
+                    {% for d in districts %}
+                    <option value="{{ d }}" {% if filters.district == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Town / City</label>
+                <input type="text" name="town" value="{{ filters.town }}" class="form-control" placeholder="Town">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Village</label>
+                <input type="text" name="village" value="{{ filters.village }}" class="form-control" placeholder="Village">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Area</label>
+                <input type="text" name="area" value="{{ filters.area }}" class="form-control" placeholder="Area">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Pincode</label>
+                <input type="text" name="pincode" value="{{ filters.pincode }}" class="form-control" placeholder="620001">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Distance Radius</label>
+                <select name="radius" class="form-select">
+                    <option value="">Any Distance</option>
+                    <option value="5" {% if filters.radius == "5" %}selected{% endif %}>Within 5 km</option>
+                    <option value="10" {% if filters.radius == "10" %}selected{% endif %}>Within 10 km</option>
+                    <option value="20" {% if filters.radius == "20" %}selected{% endif %}>Within 20 km</option>
+                    <option value="50" {% if filters.radius == "50" %}selected{% endif %}>Within 50 km</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Min Rating</label>
+                <select name="min_rating" class="form-select">
+                    <option value="">Any</option>
+                    <option value="4" {% if filters.min_rating == "4" %}selected{% endif %}>4+ Stars</option>
+                    <option value="3" {% if filters.min_rating == "3" %}selected{% endif %}>3+ Stars</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="rating" {% if filters.sort == "rating" %}selected{% endif %}>Highest Rated</option>
+                    <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if filters.sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+                    <option value="experience" {% if filters.sort == "experience" %}selected{% endif %}>Experience</option>
+                    <option value="distance" {% if filters.sort == "distance" %}selected{% endif %}>Nearest</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Apply Filters</button>
+                <a href="{% url 'Search' %}" class="btn btn-outline-secondary">Clear Filters</a>
+            </div>
+        </form>
+        {% if distance_notice %}
+        <div class="alert alert-info mt-3 mb-0 small"><i class="bi bi-info-circle me-1"></i>{{ distance_notice }}</div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for p in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card hs-card h-100 p-3 d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="{% if p.user.profile_image %}{{ p.user.profile_image.url }}{% else %}{% static 'home/img/profile-img.jpg' %}{% endif %}" class="hs-avatar" alt="{{ p.user.full_name }}">
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-0">{{ p.user.full_name }}</h5>
+                        <small class="text-success"><i class="bi bi-patch-check-fill"></i> KYC Verified</small>
+                        <div class="small text-muted">{{ p.district }}{% if p.area %}, {{ p.area }}{% endif %}</div>
+                    </div>
+                </div>
+                <p class="small text-muted mb-2">{{ p.skills|truncatechars:90 }}</p>
+                <div class="d-flex flex-wrap gap-2 small mb-3">
+                    <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> {{ p.average_rating }} ({{ p.total_reviews }})</span>
+                    <span class="badge bg-light text-dark">{{ p.experience_years }} yrs exp</span>
+                    {% if p.min_price %}<span class="badge bg-light text-primary">From ₹{{ p.min_price }}</span>{% endif %}
+                    {% if p.distance_km is not None %}<span class="badge bg-info text-dark">{{ p.distance_km }} km away</span>{% endif %}
+                </div>
+                <div class="d-flex gap-2 mt-auto">
+                    <a href="{% url 'provider_detail' p.id %}" class="btn btn-sm btn-outline-primary flex-fill">Details &amp; Reviews</a>
+                    <a href="{% url 'Book' %}?pid={{ p.id }}" class="btn btn-sm btn-primary flex-fill">Book Now</a>
+                    {% if user.is_authenticated and user.role == 'CUSTOMER' %}
+                    <a href="{% url 'toggle_favourite' p.id %}" class="btn btn-sm {% if p.id in favourite_ids %}btn-danger{% else %}btn-outline-danger{% endif %}" title="Favourite">
+                        <i class="bi bi-heart{% if p.id in favourite_ids %}-fill{% endif %}"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card hs-card p-5 text-center">
+                <i class="bi bi-search fs-1 text-muted mb-2"></i>
+                <h5>No Matching Providers Found</h5>
+                <p class="text-muted">Try adjusting your location, distance radius, or service category filters.</p>
+                <a href="{% url 'Search' %}" class="btn btn-primary mx-auto">Reset Filters</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&category={{ filters.category }}&district={{ filters.district }}&q={{ filters.q }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&category={{ filters.category }}&district={{ filters.district }}&q={{ filters.q }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById("btn-geolocate").addEventListener("click", function () {
+    window.HS.requestLocation(function (lat, lon) {
+        document.getElementById("search-lat").value = lat;
+        document.getElementById("search-lon").value = lon;
+        document.getElementById("provider-search-form").submit();
+    }, function (msg) {
+        alert(msg);
+    });
+});
+</script>
+{% endblock %}

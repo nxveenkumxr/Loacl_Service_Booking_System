@@ -1,0 +1,46 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Providers{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0">Provider Management</h2>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name/district">
+            <select name="kyc" class="form-select form-select-sm">
+                <option value="">All KYC</option>
+                {% for val, label in kyc_choices %}
+                <option value="{{ val }}" {% if kyc_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-primary">Filter</button>
+        </form>
+    </div>
+    <div class="card hs-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>District</th><th>KYC</th><th>Rating</th><th>Bookings</th><th>Net Earned</th><th>Account</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for p in page_obj %}
+                    <tr>
+                        <td>{{ p.user.full_name }}<small class="d-block text-muted">{{ p.user.mobile }}</small></td>
+                        <td>{{ p.district }}</td>
+                        <td><span class="badge bg-secondary">{{ p.get_verification_status_display }}</span></td>
+                        <td>★ {{ p.average_rating }} ({{ p.total_reviews }})</td>
+                        <td>{{ p.booking_count }}</td>
+                        <td>₹{{ p.net_earned|default:"0.00" }}</td>
+                        <td><span class="badge bg-{% if p.user.is_active %}success{% else %}danger{% endif %}">{% if p.user.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="provider_id" value="{{ p.id }}">
+                                <button class="btn btn-sm btn-outline-secondary">{% if p.user.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

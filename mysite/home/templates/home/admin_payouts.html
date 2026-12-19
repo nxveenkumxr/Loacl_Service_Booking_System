@@ -1,0 +1,72 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Provider Payouts{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Settle Provider Payout</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small">Provider</label>
+                        <select name="provider_id" class="form-select" required>
+                            {% for p in providers %}
+                            <option value="{{ p.id }}">{{ p.user.full_name }} ({{ p.district }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2"><label class="form-label small">Period Start</label><input type="date" name="period_start" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small">Period End</label><input type="date" name="period_end" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label small">Notes</label><input type="text" name="notes" class="form-control"></div>
+                    <button type="submit" class="btn btn-primary w-100">Generate Payout</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card hs-card p-4 mb-4">
+                <h4 class="fw-bold mb-3">Pending Provider Balances</h4>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light"><tr><th>Provider</th><th>Booking Dates</th><th>Pending Net</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for pb in provider_balances %}
+                            <tr>
+                                <td><strong>{{ pb.provider.user.full_name }}</strong></td>
+                                <td class="small">{{ pb.first_date_obj }} to {{ pb.last_date_obj }}</td>
+                                <td class="fw-bold text-primary">₹{{ pb.pending_amount|floatformat:2 }}</td>
+                                <td>
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="provider_id" value="{{ pb.provider.id }}">
+                                        <input type="hidden" name="period_start" value="{{ pb.first_date }}">
+                                        <input type="hidden" name="period_end" value="{{ pb.last_date }}">
+                                        <input type="hidden" name="notes" value="Settled by Admin">
+                                        <button type="submit" class="btn btn-sm btn-success">Settle Now</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted">All completed paid provider earnings are settled.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Payout Ledger</h4>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Ref</th><th>Provider</th><th>Period</th><th>Gross</th><th>Commission</th><th>Net Paid</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for p in payouts %}
+                        <tr><td>{{ p.payout_reference }}</td><td>{{ p.provider.user.full_name }}</td><td>{{ p.period_start }} - {{ p.period_end }}</td><td>₹{{ p.gross_amount }}</td><td>₹{{ p.commission_amount }}</td><td class="fw-bold text-success">₹{{ p.net_amount }}</td><td>{{ p.status }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted">No payouts generated yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

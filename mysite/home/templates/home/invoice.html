@@ -1,0 +1,29 @@
+{% extends 'home/base.html' %}
+{% block title %}Invoice {{ booking.reference_number }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-5 mx-auto" style="max-width:760px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">Tax Invoice</h3>
+                <small class="text-muted">{{ booking.invoice.invoice_number|default:booking.reference_number }}</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+                <a href="?format=pdf" class="btn btn-sm btn-primary">Download PDF</a>
+            </div>
+        </div>
+        <hr>
+        <div class="row mb-4 small">
+            <div class="col-6"><strong>Billed To:</strong><div>{{ booking.customer.full_name }}</div><div>{{ booking.service_address_snapshot }}</div></div>
+            <div class="col-6 text-end"><strong>Provider:</strong><div>{{ booking.provider.user.full_name }}</div><div>Date: {{ booking.preferred_date }}</div></div>
+        </div>
+        <table class="table table-bordered">
+            <tr><th>Service</th><th class="text-end">Amount</th></tr>
+            <tr><td>{{ booking.service.name }}</td><td class="text-end">₹{{ booking.estimated_amount }}</td></tr>
+            <tr><td>Tax</td><td class="text-end">₹{{ booking.tax_amount }}</td></tr>
+            <tr class="table-light"><th>Total</th><th class="text-end">₹{{ booking.final_amount }}</th></tr>
+        </table>
+    </div>
+</div>
+{% endblock %}

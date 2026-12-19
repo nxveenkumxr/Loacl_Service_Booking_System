@@ -1,0 +1,138 @@
+{% extends 'home/base.html' %}
+{% block title %}Messages & Assistant{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card hs-card p-3 h-100">
+                <h5 class="fw-bold mb-3">Conversations</h5>
+                <div class="list-group list-group-flush">
+                    {% for c in conversations %}
+                    <a href="{% url 'chat_thread' c.id %}" class="list-group-item list-group-item-action {% if active_conversation and active_conversation.id == c.id %}active{% endif %}">
+                        <div class="fw-semibold">{{ c.subject }}</div>
+                        <small>{% if user.id == c.customer_id %}{{ c.provider.full_name|default:"Support" }}{% else %}{{ c.customer.full_name }}{% endif %}</small>
+                    </a>
+                    {% empty %}
+                    <div class="text-muted small">No active booking threads yet. Book a service to chat with your provider.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            {% if active_conversation %}
+            <div class="card hs-card p-3 d-flex flex-column" style="height:520px;">
+                <h5 class="fw-bold border-bottom pb-2 mb-3">{{ active_conversation.subject }}</h5>
+                <div id="thread-box" class="flex-grow-1 overflow-auto mb-3 p-2 bg-light rounded">
+                    {% for m in thread_messages %}
+                    <div class="mb-2 d-flex {% if m.sender_id == user.id %}justify-content-end{% endif %}">
+                        <div class="p-2 px-3 rounded {% if m.sender_id == user.id %}bg-primary text-white{% else %}bg-white border{% endif %}" style="max-width:75%;">
+                            <div class="small fw-bold">{{ m.sender.full_name }}</div>
+                            <div>{{ m.message }}</div>
+                            <div class="small opacity-75">{{ m.created_at|date:"h:i A" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="input-group">
+                    {% csrf_token %}
+                    <input type="text" id="thread-msg-input" class="form-control" placeholder="Write a message...">
+                    <button type="button" id="thread-send-btn" class="btn btn-primary">Send</button>
+                </div>
+            </div>
+            {% else %}
+            <div class="card hs-card p-3 d-flex flex-column" style="height:520px;">
+                <h5 class="fw-bold border-bottom pb-2 mb-3">HomeService Quick Assistant</h5>
+                <div id="ai-box" class="flex-grow-1 overflow-auto mb-3 p-2 bg-light rounded">
+                    <div class="small text-muted">Ask a question about booking home services, or select a conversation on the left.</div>
+                </div>
+                <div class="input-group">
+                    {% csrf_token %}
+                    <input type="text" id="ai-msg-input" class="form-control" placeholder="Ask something...">
+                    <button type="button" id="ai-send-btn" class="btn btn-primary">Send</button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+{% if active_conversation %}
+(function () {
+    const box = document.getElementById("thread-box");
+    const input = document.getElementById("thread-msg-input");
+    const btn = document.getElementById("thread-send-btn");
+
+    function renderMessages(msgs) {
+        box.innerHTML = "";
+        msgs.forEach(m => {
+            const row = document.createElement("div");
+            row.className = "mb-2 d-flex " + (m.is_mine ? "justify-content-end" : "");
+            const bubble = document.createElement("div");
+            bubble.className = "p-2 px-3 rounded " + (m.is_mine ? "bg-primary text-white" : "bg-white border");
+            bubble.style.maxWidth = "75%";
+            const s = document.createElement("div"); s.className = "small fw-bold"; s.textContent = m.sender;
+            const t = document.createElement("div"); t.textContent = m.message;
+            const tm = document.createElement("div"); tm.className = "small opacity-75"; tm.textContent = m.created_at;
+            bubble.appendChild(s); bubble.appendChild(t); bubble.appendChild(tm);
+            row.appendChild(bubble);
+            box.appendChild(row);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMsg() {
+        const text = input.value.trim();
+        if (!text) return;
+        fetch("/api/chat/{{ active_conversation.id }}/send/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": window.HS.getCsrfToken() },
+            body: JSON.stringify({ message: text })
+        }).then(() => {
+            input.value = "";
+            poll();
+        });
+    }
+
+    function poll() {
+        fetch("/api/chat/{{ active_conversation.id }}/messages/")
+            .then(r => r.ok ? r.json() : null)
+            .then(d => { if (d && d.messages) renderMessages(d.messages); });
+    }
+
+    btn.addEventListener("click", sendMsg);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") sendMsg(); });
+    window.HS.startVisibilityPolling(poll, 5000);
+})();
+{% else %}
+(function () {
+    const box = document.getElementById("ai-box");
+    const input = document.getElementById("ai-msg-input");
+    const btn = document.getElementById("ai-send-btn");
+    function append(txt, mine) {
+        const d = document.createElement("div");
+        d.className = "p-2 px-3 rounded mb-2 " + (mine ? "bg-primary text-white ms-auto" : "bg-white border");
+        d.style.maxWidth = "80%";
+        d.textContent = txt;
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+    }
+    function send() {
+        const msg = input.value.trim();
+        if (!msg) return;
+        append(msg, true);
+        input.value = "";
+        fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": window.HS.getCsrfToken() },
+            body: JSON.stringify({ message: msg })
+        }).then(r => r.json()).then(d => append(d.reply, false));
+    }
+    btn.addEventListener("click", send);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+})();
+{% endif %}
+</script>
+{% endblock %}

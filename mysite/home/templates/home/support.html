@@ -1,0 +1,40 @@
+{% extends 'home/base.html' %}
+{% block title %}Support Tickets{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Create Support Ticket</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Submit Ticket</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">My Support Tickets</h4>
+                {% for t in tickets %}
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ t.ticket_reference }} - {{ t.subject }}</strong>
+                        <span class="badge bg-info text-dark">{{ t.get_status_display }}</span>
+                    </div>
+                    <p class="small mt-2 mb-1">{{ t.message }}</p>
+                    {% if t.admin_reply %}<div class="alert alert-success py-2 small mb-0"><strong>Admin Reply:</strong> {{ t.admin_reply }}</div>{% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted">No support tickets yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

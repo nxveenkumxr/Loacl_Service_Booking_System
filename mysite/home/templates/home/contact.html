@@ -1,0 +1,20 @@
+{% extends 'home/base.html' %}
+{% block title %}Contact Support - 24X7 HomeService{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:720px;">
+        <h2 class="fw-bold mb-3">Contact Support</h2>
+        <p class="text-muted">Need help with a booking, payment, or provider verification? Reach out to our team.</p>
+        <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item"><strong>Support Email:</strong> {{ platform_settings.support_email|default:"support@homeservice.local" }}</li>
+            <li class="list-group-item"><strong>Helpline:</strong> {{ platform_settings.support_phone|default:"1800-000-247" }}</li>
+            <li class="list-group-item"><strong>Operating Hours:</strong> 24x7 Customer &amp; Partner Assistance</li>
+        </ul>
+        {% if user.is_authenticated %}
+            <a href="{% if user.role == 'PROVIDER' %}{% url 'provider_support' %}{% else %}{% url 'customer_support' %}{% endif %}" class="btn btn-primary">Raise a Support Ticket</a>
+        {% else %}
+            <a href="{% url 'UserLogin' %}" class="btn btn-primary">Sign In to Open a Ticket</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

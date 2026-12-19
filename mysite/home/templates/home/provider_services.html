@@ -1,0 +1,57 @@
+{% extends 'home/base.html' %}
+{% block title %}My Services & Pricing{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Add / Update Service Price</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Service</label>
+                        <select name="service_id" class="form-select" required>
+                            {% for s in all_services %}
+                            <option value="{{ s.id }}">{{ s.category.name }} - {{ s.name }} (Base ₹{{ s.starting_price }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Your Price (₹)</label>
+                        <input type="number" step="0.01" name="custom_price" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Service</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Services You Offer</h4>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Service</th><th>Category</th><th>Your Price</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for o in offerings %}
+                        <tr>
+                            <td>{{ o.service.name }}</td>
+                            <td>{{ o.service.category.name }}</td>
+                            <td>₹{{ o.custom_price }}</td>
+                            <td><span class="badge bg-{% if o.is_active %}success{% else %}secondary{% endif %}">{% if o.is_active %}Active{% else %}Paused{% endif %}</span></td>
+                            <td>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle">
+                                    <input type="hidden" name="ps_id" value="{{ o.id }}">
+                                    <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-muted text-center">No services configured.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

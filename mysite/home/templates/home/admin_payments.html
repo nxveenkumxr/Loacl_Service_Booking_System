@@ -1,0 +1,36 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Payments{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Payment Transactions</h2>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_refunds' %}" class="btn btn-sm btn-outline-warning">Manage Refunds</a>
+            <a href="{% url 'admin_payouts' %}" class="btn btn-sm btn-outline-success">Provider Payouts</a>
+        </div>
+    </div>
+    <div class="card hs-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Tx Ref</th><th>Booking</th><th>Customer</th><th>Provider</th><th>Method</th><th>Amount</th><th>Status</th><th>Mode</th></tr></thead>
+                <tbody>
+                    {% for p in page_obj %}
+                    <tr>
+                        <td>{{ p.transaction_reference }}</td>
+                        <td>{{ p.booking.reference_number }}</td>
+                        <td>{{ p.booking.customer.full_name }}</td>
+                        <td>{{ p.booking.provider.user.full_name }}</td>
+                        <td>{{ p.payment_method }}</td>
+                        <td>₹{{ p.amount }}</td>
+                        <td><span class="badge bg-{% if p.status == 'SUCCESS' %}success{% else %}secondary{% endif %}">{{ p.status }}</span></td>
+                        <td>{% if p.is_test_mode %}Test Mode{% else %}Standard{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

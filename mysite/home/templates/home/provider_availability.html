@@ -1,0 +1,80 @@
+{% extends 'home/base.html' %}
+{% block title %}Availability & Time Slots{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 mb-4 d-flex flex-row justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold mb-1">Live Availability Status</h4>
+            <p class="small text-muted mb-0">Toggle whether you are currently accepting normal bookings.</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_online">
+            <button type="submit" class="btn btn-{% if provider.is_available %}success{% else %}secondary{% endif %}">
+                {% if provider.is_available %}Available (Click to Pause){% else %}Unavailable (Click to Go Live){% endif %}
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card hs-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Set Weekly Working Hours</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_weekly">
+                    {% for field in avail_form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_working' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Save Day Schedule</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card hs-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Date-Specific Slot / Holiday Override</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_slot">
+                    {% for field in slot_form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_holiday' or field.name == 'is_available' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-outline-primary w-100 mt-2">Save Date Override</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card hs-card p-4">
+        <h5 class="fw-bold mb-3">Weekly Schedule Overview</h5>
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Day</th><th>Working</th><th>Hours</th><th>Break</th><th>Capacity/Slot</th></tr></thead>
+            <tbody>
+                {% for w in weekly %}
+                <tr>
+                    <td>{{ w.get_day_of_week_display }}</td>
+                    <td>{% if w.is_working %}Yes{% else %}Off{% endif %}</td>
+                    <td>{{ w.start_time }} - {{ w.end_time }}</td>
+                    <td>{{ w.break_start|default:"-" }} - {{ w.break_end|default:"-" }}</td>
+                    <td>{{ w.max_bookings_per_slot }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

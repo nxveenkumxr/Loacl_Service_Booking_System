@@ -1,0 +1,54 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Coupons{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Create Coupon</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_active' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Create Coupon</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Coupons</h4>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Usage</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for c in coupons %}
+                        <tr>
+                            <td><strong>{{ c.code }}</strong></td>
+                            <td>{{ c.discount_value }} ({{ c.discount_type }})</td>
+                            <td>₹{{ c.min_booking_amount }}</td>
+                            <td>{{ c.used_count }} / {{ c.usage_limit }}</td>
+                            <td>{{ c.expiry_date|default:"None" }}</td>
+                            <td><span class="badge bg-{% if c.is_active %}success{% else %}secondary{% endif %}">{% if c.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                            <td>
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="toggle_id" value="{{ c.id }}">
+                                    <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

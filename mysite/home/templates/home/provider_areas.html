@@ -1,0 +1,54 @@
+{% extends 'home/base.html' %}
+{% block title %}Service Coverage Areas{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Add Coverage Area</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-2">
+                        {% if field.name == 'is_active' %}
+                        <div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                        {% else %}
+                        <label class="form-label small">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Add Area</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Your Service Areas</h4>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>District</th><th>Town / Area</th><th>Pincode</th><th>Radius</th><th></th></tr></thead>
+                    <tbody>
+                        {% for a in areas %}
+                        <tr>
+                            <td>{{ a.district }}</td>
+                            <td>{{ a.town }} {{ a.area }}</td>
+                            <td>{{ a.pincode|default:"-" }}</td>
+                            <td>{{ a.radius_km }} km</td>
+                            <td>
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_id" value="{{ a.id }}">
+                                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-muted text-center">No service areas added.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

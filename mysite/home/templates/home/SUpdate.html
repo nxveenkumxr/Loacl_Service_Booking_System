@@ -1,0 +1,28 @@
+{% extends 'home/base.html' %}
+{% block title %}Provider Profile{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:760px;">
+        <h3 class="fw-bold mb-4">Manage Provider Profile</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="{% if field.name == 'service_description' or field.name == 'address_line' %}col-12{% else %}col-md-6{% endif %}">
+                    {% if field.name == 'is_available' %}
+                    <div class="form-check mt-4">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+                    {% else %}
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% endif %}
+                    {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

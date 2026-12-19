@@ -1,0 +1,21 @@
+{% extends 'home/base.html' %}
+{% block title %}Write Review{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:640px;">
+        <h3 class="fw-bold mb-3">Rate Your Service ({{ booking.service.name }})</h3>
+        <p class="text-muted small">Provider: {{ booking.provider.user.full_name }} &bull; Booking {{ booking.reference_number }}</p>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

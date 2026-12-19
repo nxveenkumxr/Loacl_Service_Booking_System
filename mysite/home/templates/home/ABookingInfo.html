@@ -1,0 +1,59 @@
+{% extends 'home/base.html' %}
+{% block title %}Admin - Bookings{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-3 mb-4">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3"><label class="small">Search</label><input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Ref, customer, provider"></div>
+            <div class="col-md-3">
+                <label class="small">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    {% for c in categories %}<option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="small">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    {% for val, label in statuses %}<option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><label class="small">Date</label><input type="date" name="date" value="{{ filters.date }}" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Filter</button></div>
+        </form>
+    </div>
+
+    <div class="card hs-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Provider</th><th>Service</th><th>Date</th><th>Total</th><th>Status</th><th>Admin Action</th></tr></thead>
+                <tbody>
+                    {% for b in page_obj %}
+                    <tr>
+                        <td><strong>{{ b.reference_number }}</strong></td>
+                        <td>{{ b.customer.full_name }}</td>
+                        <td>{{ b.provider.user.full_name }}</td>
+                        <td>{{ b.service.name }}</td>
+                        <td>{{ b.preferred_date }}</td>
+                        <td>₹{{ b.final_amount }}</td>
+                        <td><span class="badge bg-secondary">{{ b.get_status_display }}</span></td>
+                        <td>
+                            {% if b.can_cancel %}
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="reference" value="{{ b.reference_number }}">
+                                <input type="hidden" name="status" value="CANCELLED">
+                                <input type="hidden" name="note" value="Admin cancellation">
+                                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

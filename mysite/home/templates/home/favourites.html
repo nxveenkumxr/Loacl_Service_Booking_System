@@ -1,0 +1,23 @@
+{% extends 'home/base.html' %}
+{% block title %}Favourite Providers{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">My Favourite Providers</h2>
+    <div class="row g-3">
+        {% for fav in favourites %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card hs-card p-3 h-100">
+                <h5 class="fw-bold">{{ fav.provider.user.full_name }}</h5>
+                <p class="small text-muted">{{ fav.provider.district }} &bull; ★ {{ fav.provider.average_rating }} ({{ fav.provider.total_reviews }})</p>
+                <div class="d-flex gap-2 mt-auto">
+                    <a href="{% url 'Book' %}?pid={{ fav.provider.id }}" class="btn btn-sm btn-primary flex-fill">Book</a>
+                    <a href="{% url 'toggle_favourite' fav.provider.id %}" class="btn btn-sm btn-outline-danger">Remove</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="alert alert-light">You have no favourite providers yet. <a href="{% url 'Search' %}">Find providers</a>.</div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

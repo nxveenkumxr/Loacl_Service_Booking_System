@@ -1,0 +1,84 @@
+{% extends 'home/base.html' %}
+{% load static %}
+{% block title %}{{ provider.user.full_name }} - Provider Profile{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-md-2 text-center">
+                <img src="{% if provider.user.profile_image %}{{ provider.user.profile_image.url }}{% else %}{% static 'home/img/profile-img.jpg' %}{% endif %}" class="rounded-circle" style="width:120px;height:120px;object-fit:cover;" alt="{{ provider.user.full_name }}">
+            </div>
+            <div class="col-md-7">
+                <h2 class="fw-bold mb-1">{{ provider.user.full_name }}</h2>
+                <div class="mb-2">
+                    <span class="badge bg-{% if provider.is_verified %}success{% else %}warning text-dark{% endif %}">{{ provider.get_verification_status_display }}</span>
+                    <span class="badge bg-{% if provider.is_available %}info text-dark{% else %}secondary{% endif %}">{% if provider.is_available %}Available{% else %}Currently Offline{% endif %}</span>
+                    <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> {{ provider.average_rating }} ({{ provider.total_reviews }} reviews)</span>
+                </div>
+                <p class="text-muted mb-1">{{ provider.service_description|default:provider.skills }}</p>
+                <small class="text-muted">Experience: {{ provider.experience_years }} years &bull; Location: {{ provider.district }}{% if provider.area %}, {{ provider.area }}{% endif %}</small>
+            </div>
+            <div class="col-md-3 d-grid gap-2">
+                <a href="{% url 'Book' %}?pid={{ provider.id }}" class="btn btn-primary">Book This Provider</a>
+                {% if user.is_authenticated and user.role == 'CUSTOMER' %}
+                <a href="{% url 'toggle_favourite' provider.id %}" class="btn btn-outline-danger">{% if is_favourite %}Remove Favourite{% else %}Add to Favourites{% endif %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card hs-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Services Offered</h5>
+                <ul class="list-group list-group-flush">
+                    {% for ps in provider.offered_services.all %}
+                    {% if ps.is_active %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ ps.service.name }}</strong>
+                            <small class="d-block text-muted">{{ ps.service.category.name }}</small>
+                        </div>
+                        <div class="text-end">
+                            <strong class="text-primary d-block">₹{{ ps.custom_price }}</strong>
+                            <a href="{% url 'Book' %}?pid={{ provider.id }}&sid={{ ps.service.id }}" class="btn btn-xs btn-outline-primary btn-sm">Book</a>
+                        </div>
+                    </li>
+                    {% endif %}
+                    {% empty %}
+                    <li class="list-group-item text-muted">No services listed yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card hs-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Service Areas</h5>
+                <ul class="list-group list-group-flush">
+                    {% for area in provider.service_areas.all %}
+                    <li class="list-group-item">{{ area.district }}{% if area.town %}, {{ area.town }}{% endif %}{% if area.area %} - {{ area.area }}{% endif %} ({{ area.pincode|default:"-" }}, {{ area.radius_km }} km)</li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">{{ provider.district }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card hs-card p-4 mt-4">
+        <h5 class="fw-bold mb-3">Customer Reviews</h5>
+        {% for r in reviews %}
+        <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+                <strong>{{ r.customer.full_name }}</strong>
+                <span class="badge bg-warning text-dark">{{ r.rating }} / 5</span>
+            </div>
+            <small class="text-muted">Quality: {{ r.service_quality_rating }}/5 &bull; Professionalism: {{ r.professionalism_rating }}/5 &bull; Punctuality: {{ r.punctuality_rating }}/5</small>
+            <p class="mt-2 mb-0">{{ r.comment }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No reviews yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

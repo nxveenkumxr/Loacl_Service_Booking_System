@@ -1,0 +1,44 @@
+{% extends 'home/base.html' %}
+{% block title %}My Complaints{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Raise a Complaint</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-danger w-100">Submit Complaint</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card hs-card p-4">
+                <h4 class="fw-bold mb-3">Complaint History</h4>
+                {% for c in complaints %}
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ c.complaint_reference }} &bull; {{ c.get_category_display }}</strong>
+                        <span class="badge bg-secondary">{{ c.get_status_display }}</span>
+                    </div>
+                    <small class="text-muted">Booking: {{ c.booking.reference_number }}</small>
+                    <p class="mt-2 mb-1 small">{{ c.description }}</p>
+                    {% if c.admin_response %}
+                    <div class="alert alert-info py-2 px-3 small mb-0"><strong>Admin Response:</strong> {{ c.admin_response }}</div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted">No complaints raised.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

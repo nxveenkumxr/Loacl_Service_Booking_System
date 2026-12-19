@@ -1,0 +1,51 @@
+{% extends 'home/base.html' %}
+{% load static %}
+{% block title %}{{ service.name }} - 24X7 HomeService{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-md-4">
+                {% if service.image %}
+                    <img src="{{ service.image.url }}" class="img-fluid rounded" alt="{{ service.name }}">
+                {% elif service.category.image %}
+                    <img src="{{ service.category.image.url }}" class="img-fluid rounded" alt="{{ service.name }}">
+                {% elif service.legacy_image_path %}
+                    <img src="/{{ service.legacy_image_path }}" class="img-fluid rounded" alt="{{ service.name }}">
+                {% else %}
+                    <img src="{% static 'home/img/service-1.jpg' %}" class="img-fluid rounded" alt="{{ service.name }}">
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <span class="badge bg-primary mb-2">{{ service.category.name }}</span>
+                <h2 class="fw-bold">{{ service.name }}</h2>
+                <p class="text-muted">{{ service.description }}</p>
+                <div class="d-flex flex-wrap gap-4 mb-3">
+                    <div><small class="text-muted d-block">Starting Price</small><strong class="fs-5 text-primary">₹{{ service.starting_price }}</strong></div>
+                    <div><small class="text-muted d-block">Estimated Duration</small><strong>{{ service.estimated_duration_minutes }} minutes</strong></div>
+                </div>
+                <a href="{% url 'Search' %}?service={{ service.slug }}&category={{ service.category.slug }}" class="btn btn-primary">Search Providers by Location</a>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-3">Verified Providers Offering {{ service.name }}</h4>
+    <div class="row g-3">
+        {% for off in offerings %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card hs-card p-3 h-100">
+                <h6 class="fw-bold">{{ off.provider.user.full_name }}</h6>
+                <p class="small text-muted mb-2">{{ off.provider.district }} &bull; {{ off.provider.experience_years }} yrs exp &bull; Rating: {{ off.provider.average_rating }}</p>
+                <p class="fw-bold text-primary mb-3">Price: ₹{{ off.custom_price }}</p>
+                <div class="d-flex gap-2 mt-auto">
+                    <a href="{% url 'provider_detail' off.provider.id %}" class="btn btn-sm btn-outline-secondary flex-fill">Profile</a>
+                    <a href="{% url 'Book' %}?pid={{ off.provider.id }}&sid={{ service.id }}" class="btn btn-sm btn-primary flex-fill">Book</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="alert alert-light">No verified providers are currently listed for this service.</div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

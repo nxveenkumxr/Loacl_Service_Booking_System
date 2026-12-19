@@ -1,0 +1,32 @@
+{% extends 'home/base.html' %}
+{% block title %}Service Provider Registration{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 p-md-5 mx-auto" style="max-width:860px;">
+        <h2 class="fw-bold text-center mb-2">Join as a Service Provider</h2>
+        <p class="text-center text-muted mb-4">Submit your profile and optional KYC ID document for Admin verification.</p>
+        <form action="{% url 'newservicer' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="{% if field.name == 'service_description' or field.name == 'categories' or field.name == 'address_line' %}col-12{% else %}col-md-6{% endif %}">
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.name == 'categories' %}
+                    <div class="border rounded p-3 bg-light" style="max-height:180px;overflow-y:auto;">
+                        {{ field }}
+                    </div>
+                    {% else %}
+                    {{ field }}
+                    {% endif %}
+                    {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="col-12 d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary flex-fill py-2">Register as Provider</button>
+                    <a href="{% url 'ServicerLogin' %}" class="btn btn-outline-secondary flex-fill py-2">Already Partner? Login</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

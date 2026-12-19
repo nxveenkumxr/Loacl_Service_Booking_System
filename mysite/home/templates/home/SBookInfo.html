@@ -1,0 +1,53 @@
+{% extends 'home/base.html' %}
+{% block title %}Provider Bookings{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card hs-card p-4 mb-4">
+        <h4 class="fw-bold mb-3">New Booking Requests (Pending)</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Date &amp; Slot</th><th>Address</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for b in pending_bookings %}
+                    <tr>
+                        <td><strong>{{ b.reference_number }}</strong></td>
+                        <td>{{ b.customer.full_name }}</td>
+                        <td>{{ b.service.name }}</td>
+                        <td>{{ b.preferred_date }} ({{ b.time_slot_start }})</td>
+                        <td class="small">{{ b.service_address_snapshot|truncatechars:45 }}</td>
+                        <td>₹{{ b.final_amount }}</td>
+                        <td><a href="{% url 'provider_booking_detail' b.reference_number %}" class="btn btn-sm btn-primary">Review &amp; Respond</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted">No pending booking requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card hs-card p-4">
+        <h4 class="fw-bold mb-3">Active &amp; Past Bookings</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Date</th><th>Status</th><th>Net</th><th></th></tr></thead>
+                <tbody>
+                    {% for b in other_bookings %}
+                    <tr>
+                        <td><strong>{{ b.reference_number }}</strong></td>
+                        <td>{{ b.customer.full_name }}</td>
+                        <td>{{ b.service.name }}</td>
+                        <td>{{ b.preferred_date }}</td>
+                        <td><span class="badge bg-info text-dark">{{ b.get_status_display }}</span></td>
+                        <td>₹{{ b.provider_net_amount }}</td>
+                        <td><a href="{% url 'provider_booking_detail' b.reference_number %}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted">No booking history yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

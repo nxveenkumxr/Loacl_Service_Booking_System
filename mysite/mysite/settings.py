@@ -81,8 +81,32 @@ TEMPLATES = [
     },
 ]
 
+# ==========================================
+# DATABASE CONFIGURATION
+# Supports SQLite, Local MySQL and TiDB Cloud
+# ==========================================
+
 DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").lower()
+
 if DB_ENGINE == "mysql":
+
+    DB_SSL_CA = os.environ.get("DB_SSL_CA")
+
+    # Render Linux default CA certificate bundle
+    if not DB_SSL_CA and os.name != "nt":
+        DB_SSL_CA = "/etc/ssl/certs/ca-certificates.crt"
+
+    DB_OPTIONS = {
+        "charset": "utf8mb4",
+        "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+    }
+
+    # Enable TLS for TiDB Cloud
+    if DB_SSL_CA:
+        DB_OPTIONS["ssl"] = {
+            "ca": DB_SSL_CA,
+        }
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
@@ -91,13 +115,14 @@ if DB_ENGINE == "mysql":
             "PASSWORD": os.environ.get("DB_PASSWORD", ""),
             "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
             "PORT": os.environ.get("DB_PORT", "3306"),
-            "OPTIONS": {
-                "charset": "utf8mb4",
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
+            "OPTIONS": DB_OPTIONS,
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
         }
     }
-else:
+
+elif DB_ENGINE == "sqlite":
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -105,12 +130,10 @@ else:
         }
     }
 
-AUTH_USER_MODEL = "home.User"
-
-AUTHENTICATION_BACKENDS = [
-    "home.backends.EmailOrMobileBackend",
-    "django.contrib.auth.backends.ModelBackend",
-]
+else:
+    raise ImproperlyConfigured(
+        f"Unsupported DB_ENGINE: {DB_ENGINE}"
+    )
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
